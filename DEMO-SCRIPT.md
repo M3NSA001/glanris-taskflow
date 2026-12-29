@@ -11,6 +11,6 @@ Record with the Windows Snipping Tool (Record) or Xbox Game Bar (Win + Alt + R).
 | 1:25 to 1:45 | Filters (Open, Done, Overdue) and the search box | "Filters and search work across every list." |
 | 1:45 to 2:05 | Share the list with a second account; show it in that account | "Lists can be shared with teammates by email. Other users can never see lists that aren't shared with them." |
 | 2:05 to 2:20 | Open the same account on a phone, or switch to dark mode | "Data is stored on the server, so it's the same on any device, and it works on phones and in dark mode." |
-| 2:20 to 2:30 | GitHub repository and the green Actions run | "The code is open on GitHub, with 19 automated tests that run on every change. Thank you." |
+| 2:20 to 2:30 | GitHub repository and the green Actions run | "The code is open on GitHub, with 20 automated tests that run on every change. Thank you." |
 
 If the AI key is turned on, swap the dark mode shot for an item's details and the "Break into steps" button.

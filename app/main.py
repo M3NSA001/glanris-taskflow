@@ -545,17 +545,22 @@ def breakdown(item_id: int, user: User = Depends(current_user), db=Depends(get_d
         "Reply with only a JSON array of strings, each under 12 words.\n\n"
         f"To-do item: {item.text}"
     )
+    headers = {"Authorization": f"Bearer {AI_API_KEY}"}
     try:
-        resp = httpx.post(AI_URL, timeout=45,
-                          headers={"Authorization": f"Bearer {AI_API_KEY}"},
-                          json=ai_request_body(prompt))
+        resp = httpx.post(AI_URL, timeout=45, headers=headers, json=ai_request_body(prompt))
+        if resp.status_code == 400:
+            # Some models refuse the optional settings. Try once more with only the basics.
+            log.warning("AI request refused the extra settings, retrying plainly: %s",
+                        " ".join(resp.text.split())[:500])
+            resp = httpx.post(AI_URL, timeout=45, headers=headers, json={
+                "model": AI_MODEL, "messages": [{"role": "user", "content": prompt}]})
         resp.raise_for_status()
         content = resp.json()["choices"][0]["message"].get("content") or ""
     except httpx.TimeoutException:
         log.warning("AI request timed out after 45 s (model %s)", AI_MODEL)
         raise HTTPException(504, "The AI helper took too long. Please try again in a moment.")
     except httpx.HTTPStatusError as exc:
-        log.warning("AI request failed: %s %s", exc.response.status_code, exc.response.text[:300])
+        log.warning("AI request failed: %s %s", exc.response.status_code, " ".join(exc.response.text.split())[:500])
         raise HTTPException(502, "The AI helper didn't answer. Please try again in a moment.")
     except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
         log.warning("AI request failed: %r", exc)

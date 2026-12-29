@@ -52,7 +52,7 @@ Sign up, get a starter list with three hints, add an item, tick it off and see i
 | Dark mode | Follows the device setting, with a toggle. |
 | Mobile | Lists move into a slide-out menu on small screens. |
 | Accessibility | Labelled controls, keyboard shortcuts (n for new item, / for search), visible focus, screen-reader announcements, reduced-motion support. |
-| Automated tests | 19 tests covering sign-up, login, rate limits, data isolation, sharing, ordering and more, run on every push against SQLite and PostgreSQL. |
+| Automated tests | 20 tests covering sign-up, login, rate limits, data isolation, sharing, ordering and more, run on every push against SQLite and PostgreSQL. |
 
 ## Security
 

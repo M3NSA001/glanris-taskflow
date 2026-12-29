@@ -165,6 +165,8 @@ def test_ai_breakdown_inserts_steps_after_item(client, monkeypatch):
     import app.main as m
 
     class FakeResp:
+        status_code = 200
+
         def raise_for_status(self):
             pass
 
@@ -190,3 +192,34 @@ def test_ai_request_body_uses_low_reasoning_for_thinking_models(monkeypatch):
         assert m.ai_request_body("x")["reasoning_effort"] == "low"
     monkeypatch.setattr(m, "AI_MODEL", "llama-3.3-70b-versatile")
     assert "reasoning_effort" not in m.ai_request_body("x")
+
+
+def test_ai_breakdown_retries_plainly_after_400(client, monkeypatch):
+    import app.main as m
+
+    class Resp:
+        def __init__(self, code, body):
+            self.status_code, self._body, self.text = code, body, "bad request"
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise m.httpx.HTTPStatusError("bad", request=None, response=self)
+
+        def json(self):
+            return self._body
+
+    calls = []
+
+    def fake_post(url, **kw):
+        calls.append(kw["json"])
+        if len(calls) == 1:
+            return Resp(400, {})
+        return Resp(200, {"choices": [{"message": {"content": '["Step one", "Step two", "Step three"]'}}]})
+
+    monkeypatch.setattr(m, "AI_API_KEY", "test-key")
+    monkeypatch.setattr(m.httpx, "post", fake_post)
+    lst = client.post("/api/lists", json={"name": "AI"}).json()
+    item = client.post(f"/api/lists/{lst['id']}/items", json={"text": "Plan trip"}).json()
+    steps = client.post(f"/api/items/{item['id']}/breakdown").json()
+    assert [s["text"] for s in steps] == ["Step one", "Step two", "Step three"]
+    assert len(calls) == 2 and set(calls[1]) == {"model", "messages"}
