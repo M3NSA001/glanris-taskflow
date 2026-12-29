@@ -167,3 +167,7 @@ dialog h3 { font-size: 15px; margin: 18px 0 8px; }
   .list-head h1 { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.pw-wrap { position: relative; display: block; margin-top: 6px; }
+label .pw-wrap input { margin-top: 0; padding-right: 68px; }
+.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.pw-toggle:hover { background: var(--panel-2); }
