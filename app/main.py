@@ -6,6 +6,7 @@ import csv
 from contextlib import asynccontextmanager
 import io
 import json
+import logging
 import os
 import re
 import time
@@ -27,6 +28,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 CSRF_HEADER = "x-requested-with"
 CSRF_VALUE = "taskflow"
+log = logging.getLogger("taskflow")
 
 # Any OpenAI-compatible chat API works. Defaults to Google Gemini; the old GROQ_API_KEY name still works.
 AI_API_KEY = os.getenv("AI_API_KEY") or os.getenv("GROQ_API_KEY", "")
@@ -544,12 +546,19 @@ def breakdown(item_id: int, user: User = Depends(current_user), db=Depends(get_d
         f"To-do item: {item.text}"
     )
     try:
-        resp = httpx.post(AI_URL, timeout=20,
+        resp = httpx.post(AI_URL, timeout=45,
                           headers={"Authorization": f"Bearer {AI_API_KEY}"},
                           json=ai_request_body(prompt))
         resp.raise_for_status()
         content = resp.json()["choices"][0]["message"].get("content") or ""
-    except (httpx.HTTPError, KeyError, IndexError, ValueError):
+    except httpx.TimeoutException:
+        log.warning("AI request timed out after 45 s (model %s)", AI_MODEL)
+        raise HTTPException(504, "The AI helper took too long. Please try again in a moment.")
+    except httpx.HTTPStatusError as exc:
+        log.warning("AI request failed: %s %s", exc.response.status_code, exc.response.text[:300])
+        raise HTTPException(502, "The AI helper didn't answer. Please try again in a moment.")
+    except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
+        log.warning("AI request failed: %r", exc)
         raise HTTPException(502, "The AI helper didn't answer. Please try again in a moment.")
     steps = parse_steps(content)
     if not steps:
