@@ -52,7 +52,7 @@ Sign up, get a starter list with three hints, add an item, tick it off and see i
 | Dark mode | Follows the device setting, with a toggle. |
 | Mobile | Lists move into a slide-out menu on small screens. |
 | Accessibility | Labelled controls, keyboard shortcuts (n for new item, / for search), visible focus, screen-reader announcements, reduced-motion support. |
-| Automated tests | 20 tests covering sign-up, login, rate limits, data isolation, sharing, ordering and more, run on every push against SQLite and PostgreSQL. |
+| Automated tests | 21 tests covering sign-up, login, rate limits, data isolation, sharing, ordering and more, run on every push against SQLite and PostgreSQL. |
 
 ## Security
 
@@ -92,6 +92,7 @@ Environment variables (all optional locally):
 | `DATABASE_URL` | PostgreSQL connection string. Defaults to a local SQLite file. |
 | `AI_API_KEY` | A Gemini API key from Google AI Studio. Turns on the AI helper. |
 | `AI_MODEL` | Defaults to `gemini-3.5-flash`. |
+| `AI_FALLBACK_MODEL` | Tried once when the main model is busy. Defaults to `gemini-2.5-flash`. |
 | `AI_URL` | Any OpenAI-compatible chat endpoint. Defaults to Gemini's. |
 
 ## API

@@ -18,7 +18,7 @@ uvicorn app.main:app --reload
 ```
 
    If PowerShell refuses to run `activate`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then try again.
-4. `pytest` should print `20 passed`. Then open http://localhost:8000 and log in as `judge@glanris.app` / `Judge-2027`, or sign up yourself.
+4. `pytest` should print `21 passed`. Then open http://localhost:8000 and log in as `judge@glanris.app` / `Judge-2027`, or sign up yourself.
 5. Stop the server with Ctrl+C. Delete `taskflow.db` so you don't upload test data.
 
 ## 2. Put the code on GitHub (10 min)

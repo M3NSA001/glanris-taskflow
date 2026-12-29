@@ -223,3 +223,36 @@ def test_ai_breakdown_retries_plainly_after_400(client, monkeypatch):
     steps = client.post(f"/api/items/{item['id']}/breakdown").json()
     assert [s["text"] for s in steps] == ["Step one", "Step two", "Step three"]
     assert len(calls) == 2 and set(calls[1]) == {"model", "messages"}
+
+
+def test_ai_breakdown_uses_backup_model_when_busy(client, monkeypatch):
+    import app.main as m
+
+    class Resp:
+        def __init__(self, code, body):
+            self.status_code, self._body, self.text = code, body, "busy"
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise m.httpx.HTTPStatusError("busy", request=None, response=self)
+
+        def json(self):
+            return self._body
+
+    models = []
+
+    def fake_post(url, **kw):
+        models.append(kw["json"]["model"])
+        if len(models) == 1:
+            return Resp(503, {})
+        return Resp(200, {"choices": [{"message": {"content": '["A", "B", "C"]'}}]})
+
+    monkeypatch.setattr(m, "AI_API_KEY", "test-key")
+    monkeypatch.setattr(m, "AI_MODEL", "gemini-3.1-flash-lite")
+    monkeypatch.setattr(m, "AI_FALLBACK_MODEL", "gemini-2.5-flash")
+    monkeypatch.setattr(m.httpx, "post", fake_post)
+    lst = client.post("/api/lists", json={"name": "AI"}).json()
+    item = client.post(f"/api/lists/{lst['id']}/items", json={"text": "Plan trip"}).json()
+    steps = client.post(f"/api/items/{item['id']}/breakdown").json()
+    assert [s["text"] for s in steps] == ["A", "B", "C"]
+    assert models == ["gemini-3.1-flash-lite", "gemini-2.5-flash"]

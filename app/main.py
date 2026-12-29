@@ -31,8 +31,9 @@ CSRF_VALUE = "taskflow"
 log = logging.getLogger("taskflow")
 
 # Any OpenAI-compatible chat API works. Defaults to Google Gemini; the old GROQ_API_KEY name still works.
-AI_API_KEY = os.getenv("AI_API_KEY") or os.getenv("GROQ_API_KEY", "")
+AI_API_KEY = (os.getenv("AI_API_KEY") or os.getenv("GROQ_API_KEY", "")).strip()
 AI_MODEL = os.getenv("AI_MODEL", "gemini-3.5-flash")
+AI_FALLBACK_MODEL = os.getenv("AI_FALLBACK_MODEL", "gemini-2.5-flash")
 AI_URL = os.getenv("AI_URL", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
 
 @asynccontextmanager
@@ -554,6 +555,11 @@ def breakdown(item_id: int, user: User = Depends(current_user), db=Depends(get_d
                         " ".join(resp.text.split())[:500])
             resp = httpx.post(AI_URL, timeout=45, headers=headers, json={
                 "model": AI_MODEL, "messages": [{"role": "user", "content": prompt}]})
+        if resp.status_code in (429, 500, 503) and AI_FALLBACK_MODEL and AI_FALLBACK_MODEL != AI_MODEL:
+            # The main model is busy. Try the back-up model once.
+            log.warning("AI model %s busy (%s), trying %s", AI_MODEL, resp.status_code, AI_FALLBACK_MODEL)
+            resp = httpx.post(AI_URL, timeout=45, headers=headers, json={
+                "model": AI_FALLBACK_MODEL, "messages": [{"role": "user", "content": prompt}]})
         resp.raise_for_status()
         content = resp.json()["choices"][0]["message"].get("content") or ""
     except httpx.TimeoutException:
