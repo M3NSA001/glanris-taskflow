@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TaskFlow: shared to-do lists with an AI helper, by team Glanris.">
+  <title>TaskFlow · Glanris</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Signed-out view -->
+  <section id="auth-view" class="auth" hidden>
+    <div class="auth-card">
+      <div class="brand"><img src="/static/icon.svg" alt="" width="36" height="36"><span>TaskFlow</span></div>
+      <p class="tagline">Lists you can share, tick off and break into steps.</p>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-login" aria-selected="true" aria-controls="login-form">Log in</button>
+        <button role="tab" id="tab-signup" aria-selected="false" aria-controls="signup-form">Sign up</button>
+      </div>
+      <form id="login-form" novalidate>
+        <label>Email <input name="email" type="email" autocomplete="email" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <p class="form-error" role="alert" aria-live="assertive"></p>
+        <button class="primary" type="submit">Log in</button>
+      </form>
+      <form id="signup-form" novalidate hidden>
+        <label>Name <input name="name" autocomplete="name" required maxlength="80"></label>
+        <label>Email <input name="email" type="email" autocomplete="email" required></label>
+        <label>Password <input name="password" type="password" autocomplete="new-password" required minlength="8">
+          <small>At least 8 characters.</small></label>
+        <p class="form-error" role="alert" aria-live="assertive"></p>
+        <button class="primary" type="submit">Create account</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Signed-in view -->
+  <div id="app-view" class="app" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="Your lists">
+      <div class="brand"><img src="/static/icon.svg" alt="" width="28" height="28"><span>TaskFlow</span></div>
+      <form id="new-list-form" class="new-list">
+        <label class="sr-only" for="new-list-name">New list name</label>
+        <input id="new-list-name" placeholder="New list…" maxlength="100" autocomplete="off">
+        <button type="submit" aria-label="Create list">+</button>
+      </form>
+      <ul id="lists" class="lists"></ul>
+      <div class="sidebar-foot">
+        <button id="theme-btn" class="ghost" type="button">Dark mode</button>
+        <button id="settings-btn" class="ghost" type="button">Account</button>
+        <button id="logout-btn" class="ghost" type="button">Log out</button>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+      <header class="topbar">
+        <button id="menu-btn" class="icon-btn menu" aria-label="Show lists" aria-expanded="false" aria-controls="sidebar">☰</button>
+        <div class="search">
+          <label class="sr-only" for="search">Search all items</label>
+          <input id="search" type="search" placeholder="Search all items  ( / )" autocomplete="off">
+          <ul id="search-results" class="search-results" hidden></ul>
+        </div>
+        <span id="whoami" class="whoami"></span>
+      </header>
+
+      <section id="list-view" class="list-view">
+        <div class="list-head">
+          <h1 id="list-title" tabindex="0" title="Click to rename"></h1>
+          <div class="list-actions">
+            <button id="share-btn" class="ghost" type="button">Share</button>
+            <a id="export-btn" class="ghost btn" href="#" download>Export CSV</a>
+            <button id="delete-list-btn" class="ghost danger" type="button">Delete list</button>
+          </div>
+        </div>
+        <p id="list-meta" class="list-meta"></p>
+        <div class="progress" role="progressbar" aria-label="List progress" aria-valuemin="0" aria-valuemax="100">
+          <span id="progress-bar"></span>
+        </div>
+
+        <form id="new-item-form" class="new-item">
+          <label class="sr-only" for="new-item-text">New item</label>
+          <input id="new-item-text" placeholder="Add an item and press Enter  ( n )" maxlength="500" autocomplete="off">
+          <label class="sr-only" for="new-item-due">Due date</label>
+          <input id="new-item-due" type="date">
+          <label class="sr-only" for="new-item-priority">Priority</label>
+          <select id="new-item-priority">
+            <option value="1">Normal</option><option value="2">High</option><option value="0">Low</option>
+          </select>
+          <button class="primary" type="submit">Add</button>
+        </form>
+
+        <div class="toolbar">
+          <div class="filters" role="group" aria-label="Show">
+            <button data-filter="all" aria-pressed="true">All</button>
+            <button data-filter="open" aria-pressed="false">Open</button>
+            <button data-filter="done" aria-pressed="false">Done</button>
+            <button data-filter="overdue" aria-pressed="false">Overdue</button>
+          </div>
+          <button id="clear-done-btn" class="ghost" type="button">Clear completed</button>
+        </div>
+
+        <ul id="items" class="items" aria-live="polite"></ul>
+        <div id="empty" class="empty" hidden>
+          <p>Nothing here yet.</p>
+          <p class="hint">Add your first item above.</p>
+        </div>
+      </section>
+
+      <section id="no-list" class="empty big" hidden>
+        <p>You have no lists yet.</p>
+        <p class="hint">Create one on the left to get started.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Item details -->
+  <dialog id="item-dialog" aria-labelledby="item-dialog-title">
+    <form method="dialog" id="item-form">
+      <h2 id="item-dialog-title">Item details</h2>
+      <label>Text <input name="text" maxlength="500" required></label>
+      <div class="row">
+        <label>Due date <input name="due_date" type="date"></label>
+        <label>Priority
+          <select name="priority"><option value="0">Low</option><option value="1">Normal</option><option value="2">High</option></select>
+        </label>
+      </div>
+      <label>Notes <textarea name="notes" rows="4" maxlength="5000"></textarea></label>
+      <div class="dialog-actions">
+        <button id="ai-btn" type="button" class="ghost ai" hidden>✨ Break into steps</button>
+        <span class="spacer"></span>
+        <button value="cancel" formnovalidate class="ghost">Cancel</button>
+        <button value="save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Share -->
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <form id="share-form">
+      <h2 id="share-title">Share this list</h2>
+      <p class="hint">People you add can see, add and tick off items. Only you can rename or delete the list.</p>
+      <div class="row">
+        <label class="grow">Their TaskFlow email <input name="email" type="email" required></label>
+        <button class="primary" type="submit">Add</button>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <ul id="members" class="members"></ul>
+      <div class="dialog-actions"><span class="spacer"></span><button type="button" class="ghost" data-close>Done</button></div>
+    </form>
+  </dialog>
+
+  <!-- Account -->
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-body">
+      <h2 id="settings-title">Account</h2>
+      <form id="password-form">
+        <h3>Change password</h3>
+        <label>Current password <input name="current_password" type="password" autocomplete="current-password" required></label>
+        <label>New password <input name="new_password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p class="form-error" role="alert"></p>
+        <button class="primary" type="submit">Change password</button>
+      </form>
+      <form id="delete-account-form">
+        <h3>Delete my account</h3>
+        <p class="hint">This deletes your account and every list you own. It can't be undone.</p>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <p class="form-error" role="alert"></p>
+        <button class="danger-btn" type="submit">Delete my account</button>
+      </form>
+      <div class="dialog-actions"><span class="spacer"></span><button type="button" class="ghost" data-close>Close</button></div>
+    </div>
+  </dialog>
+
+  <!-- Confirm -->
+  <dialog id="confirm-dialog" aria-labelledby="confirm-text">
+    <form method="dialog">
+      <p id="confirm-text"></p>
+      <div class="dialog-actions"><span class="spacer"></span>
+        <button value="no" class="ghost">Cancel</button>
+        <button value="yes" class="danger-btn" id="confirm-yes">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text"></span><button id="toast-undo" type="button" hidden>Undo</button>
+  </div>
+</body>
+</html>
