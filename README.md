@@ -4,8 +4,8 @@ A to-do list web app with user accounts, shared lists and an AI helper that brea
 
 ## Live app and test account
 
-- **Live URL:** _add your deployed link here_
-- **Repository:** _add your GitHub link here_
+- **Live URL:** https://glanris-taskflow.onrender.com
+- **Repository:** https://github.com/M3NSA001/glanris-taskflow
 - **Test account for judges:** email `judge@glanris.app`, password `Judge-2027` (has two lists with open, done and overdue items). Please don't delete it or change its password. Judges can also sign up with their own email in under 30 seconds.
 
 > The free host sleeps when idle, so the first page load can take up to a minute. After that it is fast.
