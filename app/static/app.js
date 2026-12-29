@@ -553,6 +553,36 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "n" && !$("#list-view").hidden) { e.preventDefault(); $("#new-item-text").focus(); }
 });
 
+// ---------- show / hide password ----------
+// Adds a Show button to every password box so people can check what they typed.
+function addPasswordToggles() {
+  document.querySelectorAll('input[type="password"]').forEach((input) => {
+    if (input.closest(".pw-wrap")) return;
+    const wrap = el("span", { class: "pw-wrap" });
+    input.replaceWith(wrap);
+    const btn = el("button", { type: "button", class: "pw-toggle", "aria-pressed": "false" }, "Show");
+    btn.setAttribute("aria-label", "Show password");
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const showing = input.type === "text";
+      input.type = showing ? "password" : "text";
+      btn.textContent = showing ? "Show" : "Hide";
+      btn.setAttribute("aria-pressed", String(!showing));
+      btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      input.focus();
+    });
+    wrap.append(input, btn);
+    // Hide the password again whenever its form is cleared or sent.
+    const form = input.form;
+    if (form) {
+      const hide = () => { input.type = "password"; btn.textContent = "Show"; btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-label", "Show password"); };
+      form.addEventListener("reset", hide);
+      form.addEventListener("submit", hide);
+    }
+  });
+}
+addPasswordToggles();
+
 // ---------- boot ----------
 (async () => {
   try { state.user = await api("/api/me"); await startApp(); }
