@@ -38,7 +38,7 @@ Sign up, get a starter list with three hints, add an item, tick it off and see i
 | Feature | Notes |
 | --- | --- |
 | Share a list | The owner adds teammates by email; they can add and tick items but not rename or delete the list; members can leave. |
-| AI: break into steps | In an item's details, one click asks an open Llama model (via Groq) for 3 to 6 concrete steps and inserts them under the item. Hidden when no key is set. |
+| AI: break into steps | In an item's details, one click asks OpenAI's open-weight GPT-OSS 20B model (via Groq) for 3 to 6 concrete steps and inserts them under the item. Hidden when no key is set. |
 | Due dates | "Due today", "Due tomorrow" and "Overdue · 3 days" labels, plus an Overdue filter. |
 | Priority | Low, normal or high, with a high-priority tag. |
 | Notes | Free-text notes per item. |
@@ -52,7 +52,7 @@ Sign up, get a starter list with three hints, add an item, tick it off and see i
 | Dark mode | Follows the device setting, with a toggle. |
 | Mobile | Lists move into a slide-out menu on small screens. |
 | Accessibility | Labelled controls, keyboard shortcuts (n for new item, / for search), visible focus, screen-reader announcements, reduced-motion support. |
-| Automated tests | 18 tests covering sign-up, login, rate limits, data isolation, sharing, ordering and more, run on every push against SQLite and PostgreSQL. |
+| Automated tests | 19 tests covering sign-up, login, rate limits, data isolation, sharing, ordering and more, run on every push against SQLite and PostgreSQL. |
 
 ## Security
 
@@ -69,7 +69,7 @@ Sign up, get a starter list with three hints, add an item, tick it off and see i
 - **Back end:** Python 3.13, FastAPI, SQLAlchemy, bcrypt
 - **Database:** PostgreSQL (Neon free tier) in production, SQLite for local runs
 - **Front end:** plain HTML, CSS and JavaScript, no build step
-- **AI:** Llama 3.1 8B via Groq's API (optional)
+- **AI:** GPT-OSS 20B, an open-weight model, via Groq's API (optional)
 - **Hosting:** Render free web service, deployed from GitHub
 - **CI:** GitHub Actions
 
@@ -91,7 +91,7 @@ Environment variables (all optional locally):
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection string. Defaults to a local SQLite file. |
 | `GROQ_API_KEY` | Turns on the AI helper. |
-| `AI_MODEL` | Defaults to `llama-3.1-8b-instant`. |
+| `AI_MODEL` | Defaults to `openai/gpt-oss-20b`. |
 
 ## API
 

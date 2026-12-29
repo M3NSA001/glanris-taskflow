@@ -181,3 +181,11 @@ def test_ai_breakdown_inserts_steps_after_item(client, monkeypatch):
     texts = [i["text"] for i in client.get(f"/api/lists/{lst['id']}/items").json()]
     assert texts == ["Run experiment", "Book the lab", "Weigh reagents", "Run test", "Write report"]
     assert last["id"]
+
+
+def test_ai_request_body_uses_low_reasoning_for_gpt_oss(monkeypatch):
+    import app.main as m
+    monkeypatch.setattr(m, "AI_MODEL", "openai/gpt-oss-20b")
+    assert m.ai_request_body("x")["reasoning_effort"] == "low"
+    monkeypatch.setattr(m, "AI_MODEL", "llama-3.3-70b-versatile")
+    assert "reasoning_effort" not in m.ai_request_body("x")

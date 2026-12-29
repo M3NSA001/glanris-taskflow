@@ -29,7 +29,7 @@ CSRF_HEADER = "x-requested-with"
 CSRF_VALUE = "taskflow"
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-AI_MODEL = os.getenv("AI_MODEL", "llama-3.1-8b-instant")
+AI_MODEL = os.getenv("AI_MODEL", "openai/gpt-oss-20b")
 AI_URL = os.getenv("AI_URL", "https://api.groq.com/openai/v1/chat/completions")
 
 @asynccontextmanager
@@ -500,6 +500,15 @@ def _ai_allowed(user_id: int) -> bool:
     return True
 
 
+def ai_request_body(prompt: str) -> dict:
+    """The request sent to Groq. GPT-OSS models think first, so keep that short."""
+    body = {"model": AI_MODEL, "temperature": 0.3, "max_tokens": 600,
+            "messages": [{"role": "user", "content": prompt}]}
+    if AI_MODEL.startswith("openai/gpt-oss"):
+        body["reasoning_effort"] = "low"
+    return body
+
+
 def parse_steps(text: str) -> list[str]:
     """Pull a list of short steps out of the model's reply, whatever shape it took."""
     text = text.strip()
@@ -536,10 +545,9 @@ def breakdown(item_id: int, user: User = Depends(current_user), db=Depends(get_d
     try:
         resp = httpx.post(AI_URL, timeout=20,
                           headers={"Authorization": f"Bearer {GROQ_API_KEY}"},
-                          json={"model": AI_MODEL, "temperature": 0.3,
-                                "messages": [{"role": "user", "content": prompt}]})
+                          json=ai_request_body(prompt))
         resp.raise_for_status()
-        content = resp.json()["choices"][0]["message"]["content"]
+        content = resp.json()["choices"][0]["message"].get("content") or ""
     except (httpx.HTTPError, KeyError, IndexError, ValueError):
         raise HTTPException(502, "The AI helper didn't answer. Please try again in a moment.")
     steps = parse_steps(content)
