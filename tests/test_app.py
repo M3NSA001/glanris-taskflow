@@ -171,7 +171,7 @@ def test_ai_breakdown_inserts_steps_after_item(client, monkeypatch):
         def json(self):
             return {"choices": [{"message": {"content": '["Book the lab", "Weigh reagents", "Run test"]'}}]}
 
-    monkeypatch.setattr(m, "GROQ_API_KEY", "test-key")
+    monkeypatch.setattr(m, "AI_API_KEY", "test-key")
     monkeypatch.setattr(m.httpx, "post", lambda *a, **k: FakeResp())
     lst = client.post("/api/lists", json={"name": "AI"}).json()
     first = client.post(f"/api/lists/{lst['id']}/items", json={"text": "Run experiment"}).json()
@@ -183,9 +183,10 @@ def test_ai_breakdown_inserts_steps_after_item(client, monkeypatch):
     assert last["id"]
 
 
-def test_ai_request_body_uses_low_reasoning_for_gpt_oss(monkeypatch):
+def test_ai_request_body_uses_low_reasoning_for_thinking_models(monkeypatch):
     import app.main as m
-    monkeypatch.setattr(m, "AI_MODEL", "openai/gpt-oss-20b")
-    assert m.ai_request_body("x")["reasoning_effort"] == "low"
+    for model in ("gemini-3.5-flash", "openai/gpt-oss-20b"):
+        monkeypatch.setattr(m, "AI_MODEL", model)
+        assert m.ai_request_body("x")["reasoning_effort"] == "low"
     monkeypatch.setattr(m, "AI_MODEL", "llama-3.3-70b-versatile")
     assert "reasoning_effort" not in m.ai_request_body("x")

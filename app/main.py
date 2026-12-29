@@ -28,9 +28,10 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 CSRF_HEADER = "x-requested-with"
 CSRF_VALUE = "taskflow"
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-AI_MODEL = os.getenv("AI_MODEL", "openai/gpt-oss-20b")
-AI_URL = os.getenv("AI_URL", "https://api.groq.com/openai/v1/chat/completions")
+# Any OpenAI-compatible chat API works. Defaults to Google Gemini; the old GROQ_API_KEY name still works.
+AI_API_KEY = os.getenv("AI_API_KEY") or os.getenv("GROQ_API_KEY", "")
+AI_MODEL = os.getenv("AI_MODEL", "gemini-3.5-flash")
+AI_URL = os.getenv("AI_URL", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
 
 @asynccontextmanager
 async def lifespan(_app):
@@ -228,7 +229,7 @@ def healthz():
 
 @app.get("/api/config")
 def config():
-    return {"ai_enabled": bool(GROQ_API_KEY)}
+    return {"ai_enabled": bool(AI_API_KEY)}
 
 
 # ---------- auth ----------
@@ -501,10 +502,10 @@ def _ai_allowed(user_id: int) -> bool:
 
 
 def ai_request_body(prompt: str) -> dict:
-    """The request sent to Groq. GPT-OSS models think first, so keep that short."""
-    body = {"model": AI_MODEL, "temperature": 0.3, "max_tokens": 600,
+    """The request sent to the AI. Gemini and GPT-OSS think first, so keep that short."""
+    body = {"model": AI_MODEL, "temperature": 0.3, "max_tokens": 2000,
             "messages": [{"role": "user", "content": prompt}]}
-    if AI_MODEL.startswith("openai/gpt-oss"):
+    if AI_MODEL.startswith(("gemini", "openai/gpt-oss")):
         body["reasoning_effort"] = "low"
     return body
 
@@ -532,7 +533,7 @@ def parse_steps(text: str) -> list[str]:
 
 @app.post("/api/items/{item_id}/breakdown")
 def breakdown(item_id: int, user: User = Depends(current_user), db=Depends(get_db)):
-    if not GROQ_API_KEY:
+    if not AI_API_KEY:
         raise HTTPException(503, "The AI helper isn't switched on for this app.")
     item = accessible_item(db, user, item_id)
     if not _ai_allowed(user.id):
@@ -544,7 +545,7 @@ def breakdown(item_id: int, user: User = Depends(current_user), db=Depends(get_d
     )
     try:
         resp = httpx.post(AI_URL, timeout=20,
-                          headers={"Authorization": f"Bearer {GROQ_API_KEY}"},
+                          headers={"Authorization": f"Bearer {AI_API_KEY}"},
                           json=ai_request_body(prompt))
         resp.raise_for_status()
         content = resp.json()["choices"][0]["message"].get("content") or ""

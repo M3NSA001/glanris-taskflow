@@ -6,7 +6,7 @@ About an hour the first time. Everything here is free. Do each step yourself, so
 
 1. Install Python 3.13 from python.org (tick "Add Python to PATH") and Git from git-scm.com.
 2. Unzip this folder somewhere outside OneDrive, for example `C:\code\taskflow`.
-3. Open PowerShell in that folder and run:
+3. Open PowerShell in the `atf-warmup` folder inside it (the one that holds `requirements.txt`). Check with `dir`: you should see `app`, `tests` and `requirements-dev.txt`. Then run:
 
 ```powershell
 python -m venv .venv
@@ -18,7 +18,7 @@ uvicorn app.main:app --reload
 ```
 
    If PowerShell refuses to run `activate`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then try again.
-4. `pytest` should print `18 passed`. Then open http://localhost:8000 and log in as `judge@glanris.app` / `Judge-2027`, or sign up yourself.
+4. `pytest` should print `19 passed`. Then open http://localhost:8000 and log in as `judge@glanris.app` / `Judge-2027`, or sign up yourself.
 5. Stop the server with Ctrl+C. Delete `taskflow.db` so you don't upload test data.
 
 ## 2. Put the code on GitHub (10 min)
@@ -47,7 +47,7 @@ git push -u origin main
 
 1. Sign up at render.com with your GitHub account.
 2. Choose **New → Blueprint**, pick `glanris-taskflow`, and Render reads `render.yaml`.
-3. When asked for `DATABASE_URL`, paste the Neon string. Leave `GROQ_API_KEY` empty for now.
+3. When asked for `DATABASE_URL`, paste the Neon string. Leave `AI_API_KEY` empty for now.
 4. Click **Apply**. After the build, Render gives you a link like `https://glanris-taskflow.onrender.com`.
 5. Open it, sign up, add a list and an item, then open the link on your phone and check the same list shows.
 
@@ -65,8 +65,8 @@ Log in on the live site as `judge@glanris.app` to check. If you change the passw
 
 ## 6. Turn on the AI helper (optional, 5 min)
 
-1. Create a free key at console.groq.com.
-2. In Render, open the service, go to **Environment**, add `GROQ_API_KEY` with the key, and save. Render redeploys.
+1. Go to aistudio.google.com/apikey, sign in with your Google account and create an API key.
+2. In Render, open the service, go to **Environment**, add `AI_API_KEY` with the key, and save. Render redeploys.
 3. Open any item's **⋯** details and press **✨ Break into steps**.
 
 ## 7. Finish the README and submit

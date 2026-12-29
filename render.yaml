@@ -11,5 +11,5 @@ services:
         value: 3.13.1
       - key: DATABASE_URL
         sync: false
-      - key: GROQ_API_KEY
+      - key: AI_API_KEY
         sync: false
