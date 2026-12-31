@@ -44,6 +44,59 @@ function el(tag, props = {}, ...children) {
   for (const c of children) if (c != null) node.append(c);
   return node;
 }
+// ---------- empty states ----------
+// Line drawings, not stock art: they carry the same stroke as the UI.
+const ART = {
+  list: `<svg viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="20" y="10" width="80" height="76" rx="12"/><path d="M36 34h30M36 50h44M36 66h20"/></svg>`,
+  clear: `<svg viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="20" y="10" width="80" height="76" rx="12"/><path d="M36 34h26M36 50h20"/>
+      <circle cx="84" cy="64" r="18" fill="var(--panel)"/><path d="M75 64l6 6 12-13" stroke="var(--accent)" stroke-width="3"/></svg>`,
+  done: `<svg viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="20" y="10" width="80" height="76" rx="12"/><circle cx="40" cy="36" r="6"/><path d="M56 36h30"/>
+      <circle cx="40" cy="60" r="6"/><path d="M56 60h20"/></svg>`,
+  calendar: `<svg viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="18" y="18" width="84" height="68" rx="12"/><path d="M18 40h84M40 10v16M80 10v16"/>
+      <path d="M50 62l7 7 14-16" stroke="var(--accent)" stroke-width="3"/></svg>`,
+  nolist: `<svg viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="30" y="8" width="70" height="20" rx="8"/><rect x="22" y="32" width="78" height="20" rx="8"/>
+      <rect x="14" y="56" width="86" height="32" rx="10"/><path d="M34 72h26" stroke="var(--accent)" stroke-width="3"/></svg>`,
+};
+function emptyState(node, art, line, hint, action) {
+  const drawing = el("div", { class: "art" });
+  drawing.innerHTML = ART[art] || "";
+  node.replaceChildren(drawing, el("p", { class: "line" }, line));
+  if (hint) node.append(el("p", { class: "hint" }, hint));
+  if (action) node.append(action);
+}
+
+// A short animation on one row, cleaned up after it runs.
+function flash(id, cls) {
+  const row = document.querySelector(`#items li.item[data-id="${id}"]`);
+  if (!row) return;
+  row.classList.add(cls);
+  row.addEventListener("animationend", () => row.classList.remove(cls), { once: true });
+}
+
+// A small burst at the end of the progress bar when a list is finished.
+function celebrate() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const bar = document.querySelector(".progress");
+  if (!bar) return;
+  const burst = el("div", { class: "burst" });
+  for (let n = 0; n < 12; n++) {
+    const angle = (Math.PI * 2 * n) / 12 + Math.random() * 0.5;
+    const dist = 24 + Math.random() * 24;
+    const dot = el("i", {});
+    dot.style.setProperty("--dx", `${Math.round(Math.cos(angle) * dist)}px`);
+    dot.style.setProperty("--dy", `${Math.round(Math.sin(angle) * dist)}px`);
+    dot.style.animationDelay = `${n * 8}ms`;
+    burst.append(dot);
+  }
+  bar.append(burst);
+  setTimeout(() => burst.remove(), 1000);
+}
+
 const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 function dueLabel(iso) {
   const today = todayISO();
@@ -93,6 +146,7 @@ function setTab(which) {
   const login = which === "login";
   $("#tab-login").setAttribute("aria-selected", login); $("#tab-signup").setAttribute("aria-selected", !login);
   $("#login-form").hidden = !login; $("#signup-form").hidden = login;
+  $("#auth-heading").textContent = login ? "Welcome back" : "Create your account";
   (login ? $("#login-form [name=email]") : $("#signup-form [name=name]")).focus();
 }
 $("#tab-login").addEventListener("click", () => setTab("login"));
@@ -130,7 +184,9 @@ $("#logout-btn").addEventListener("click", async () => {
 // ---------- app start ----------
 async function startApp() {
   $("#auth-view").hidden = true; $("#app-view").hidden = false;
-  $("#whoami").textContent = `Signed in as ${state.user.name}`;
+  const hour = new Date().getHours();
+  const part = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  $("#whoami").textContent = `${part}, ${state.user.name.split(" ")[0]}`;
   try { state.ai = (await api("/api/config")).ai_enabled; } catch { state.ai = false; }
   await loadLists();
   const saved = Number(localStorage.getItem("lastList"));
@@ -179,7 +235,18 @@ async function openList(id) {
   renderLists();
   const has = id != null;
   $("#list-view").hidden = !has; $("#no-list").hidden = has;
-  if (!has) return;
+  if (!has) {
+    emptyState($("#no-list"), "nolist", "You have no lists yet",
+      "A list can be a project, a week, or the shopping.",
+      el("button", { class: "ghost", type: "button", onclick: () => {
+        if (matchMedia("(max-width: 820px)").matches) {
+          $("#sidebar").classList.add("open"); $("#scrim").hidden = false;
+          $("#menu-btn").setAttribute("aria-expanded", "true");
+        }
+        $("#new-list-name").focus();
+      } }, "Create your first list"));
+    return;
+  }
   localStorage.setItem("lastList", id);
   const l = current();
   $("#list-title").textContent = l.name;
@@ -191,6 +258,9 @@ async function openList(id) {
   $("#export-btn").href = `/api/lists/${id}/export.csv`;
   state.items = await api(`/api/lists/${id}/items`);
   renderItems();
+  const ul = $("#items");
+  ul.classList.add("stagger");
+  setTimeout(() => ul.classList.remove("stagger"), 700);
 }
 
 // rename by clicking the title
@@ -265,10 +335,14 @@ function renderItems() {
   const empty = list.length === 0;
   $("#empty").hidden = !empty;
   if (empty) {
-    const msgs = { all: ["Nothing here yet.", "Add your first item above."], open: ["All done here.", "Nice work."],
-      done: ["Nothing ticked off yet.", ""], overdue: ["Nothing overdue.", "You're on track."] };
-    const [a, b] = msgs[state.filter];
-    $("#empty").replaceChildren(el("p", {}, a), el("p", { class: "hint" }, b));
+    const msgs = {
+      all: ["list", "Nothing here yet", "Add the first thing above."],
+      open: ["clear", "All done here", "Nice work."],
+      done: ["done", "Nothing ticked off yet", "Tick something and it lands here."],
+      overdue: ["calendar", "Nothing overdue", "You're on track."],
+    };
+    const [art, line, hint] = msgs[state.filter];
+    emptyState($("#empty"), art, line, hint);
   }
   updateCounts();
   enableDrag(ul, "li.item", reorderItems, (li) => !li.classList.contains("done"));
@@ -322,7 +396,10 @@ async function patchItem(item, body) {
 async function toggle(item, done) {
   await patchItem(item, { done });
   renderItems();
-  if (done) toast("Ticked off.", async () => { await patchItem(item, { done: false }); renderItems(); });
+  if (!done) return;
+  flash(item.id, "just-done");
+  if (state.items.length > 1 && state.items.every((i) => i.done)) celebrate();
+  toast("Ticked off.", async () => { await patchItem(item, { done: false }); renderItems(); });
 }
 
 $("#new-item-form").addEventListener("submit", async (e) => {
@@ -336,6 +413,7 @@ $("#new-item-form").addEventListener("submit", async (e) => {
     state.items.push(item);
     input.value = ""; $("#new-item-due").value = ""; $("#new-item-priority").value = "1";
     if (state.filter === "done") setFilter("all"); else renderItems();
+    flash(item.id, "enter");
     input.focus();
   } catch (ex) { toast(ex.message); }
 });

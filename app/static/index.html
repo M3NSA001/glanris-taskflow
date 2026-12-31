@@ -6,6 +6,9 @@
   <meta name="description" content="TaskFlow: shared to-do lists with an AI helper, by team Glanris.">
   <title>TaskFlow · Glanris</title>
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/app.js" defer></script>
 </head>
@@ -14,27 +17,31 @@
 
   <!-- Signed-out view -->
   <section id="auth-view" class="auth" hidden>
-    <div class="auth-card">
-      <div class="brand"><img src="/static/icon.svg" alt="" width="36" height="36"><span>TaskFlow</span></div>
-      <p class="tagline">Lists you can share, tick off and break into steps.</p>
-      <div class="tabs" role="tablist">
-        <button role="tab" id="tab-login" aria-selected="true" aria-controls="login-form">Log in</button>
-        <button role="tab" id="tab-signup" aria-selected="false" aria-controls="signup-form">Sign up</button>
+    <div class="auth-inner">
+      <div class="brand"><img src="/static/icon.svg" alt="" width="30" height="30"><span>TaskFlow</span></div>
+      <div class="auth-card">
+        <h1 id="auth-heading">Welcome back</h1>
+        <p class="tagline">Lists you can share, tick off and break into steps.</p>
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tab-login" aria-selected="true" aria-controls="login-form">Log in</button>
+          <button role="tab" id="tab-signup" aria-selected="false" aria-controls="signup-form">Sign up</button>
+        </div>
+        <form id="login-form" novalidate>
+          <label>Email <input name="email" type="email" autocomplete="email" required></label>
+          <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+          <p class="form-error" role="alert" aria-live="assertive"></p>
+          <button class="primary" type="submit">Log in</button>
+        </form>
+        <form id="signup-form" novalidate hidden>
+          <label>Name <input name="name" autocomplete="name" required maxlength="80"></label>
+          <label>Email <input name="email" type="email" autocomplete="email" required></label>
+          <label>Password <input name="password" type="password" autocomplete="new-password" required minlength="8">
+            <small>At least 8 characters.</small></label>
+          <p class="form-error" role="alert" aria-live="assertive"></p>
+          <button class="primary" type="submit">Create account</button>
+        </form>
       </div>
-      <form id="login-form" novalidate>
-        <label>Email <input name="email" type="email" autocomplete="email" required></label>
-        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-        <p class="form-error" role="alert" aria-live="assertive"></p>
-        <button class="primary" type="submit">Log in</button>
-      </form>
-      <form id="signup-form" novalidate hidden>
-        <label>Name <input name="name" autocomplete="name" required maxlength="80"></label>
-        <label>Email <input name="email" type="email" autocomplete="email" required></label>
-        <label>Password <input name="password" type="password" autocomplete="new-password" required minlength="8">
-          <small>At least 8 characters.</small></label>
-        <p class="form-error" role="alert" aria-live="assertive"></p>
-        <button class="primary" type="submit">Create account</button>
-      </form>
+      <p class="auth-foot">Built by team Glanris for the ATF AI Challenge.</p>
     </div>
   </section>
 
@@ -104,16 +111,10 @@
         </div>
 
         <ul id="items" class="items" aria-live="polite"></ul>
-        <div id="empty" class="empty" hidden>
-          <p>Nothing here yet.</p>
-          <p class="hint">Add your first item above.</p>
-        </div>
+        <div id="empty" class="empty" hidden></div>
       </section>
 
-      <section id="no-list" class="empty big" hidden>
-        <p>You have no lists yet.</p>
-        <p class="hint">Create one on the left to get started.</p>
-      </section>
+      <section id="no-list" class="empty big" hidden></section>
     </main>
   </div>
 
@@ -130,7 +131,7 @@
       </div>
       <label>Notes <textarea name="notes" rows="4" maxlength="5000"></textarea></label>
       <div class="dialog-actions">
-        <button id="ai-btn" type="button" class="ghost ai" hidden>✨ Break into steps</button>
+        <button id="ai-btn" type="button" class="ghost ai" hidden>Break into steps</button>
         <span class="spacer"></span>
         <button value="cancel" formnovalidate class="ghost">Cancel</button>
         <button value="save" class="primary">Save</button>
