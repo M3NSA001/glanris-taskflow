@@ -74,7 +74,7 @@ label small { display: block; font-weight: 400; color: var(--muted); margin-top:
 .ghost.danger { color: var(--danger); }
 .danger-btn { background: var(--danger); color: #fff; border: 0; border-radius: 10px; padding: 11px 18px; font-weight: 600; font-size: 15px; }
 .danger-btn:active { transform: translateY(1px); }
-.icon-btn { background: transparent; border: 0; border-radius: 8px; padding: 6px 8px; color: var(--muted); transition: background .15s ease, color .15s ease; }
+.icon-btn { background: transparent; border: 0; border-radius: 8px; min-width: 32px; min-height: 32px; padding: 6px 8px; color: var(--muted); transition: background .15s ease, color .15s ease; }
 .icon-btn:hover { background: var(--panel-2); color: var(--text); }
 .form-error { color: var(--danger); min-height: 1.2em; margin: 0 0 10px; font-size: 13px; }
 .hint { color: var(--muted); font-size: 14px; }
@@ -132,9 +132,9 @@ label small { display: block; font-weight: 400; color: var(--muted); margin-top:
 .lists .count { font-size: 12px; color: var(--muted); background: var(--panel-2); border-radius: 999px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
 .lists li[aria-current="true"] .count { background: var(--panel); color: var(--accent); }
 .lists .badge { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 0 6px; }
-.sidebar-foot { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--hairline); padding-top: 14px; }
-.sidebar-foot .ghost { padding: 6px 10px; font-size: 13px; border-color: transparent; color: var(--muted); }
-.sidebar-foot .ghost:hover { color: var(--text); }
+.sidebar-foot { display: flex; flex-direction: column; align-items: stretch; gap: 2px; border-top: 1px solid var(--hairline); padding-top: 10px; }
+.sidebar-foot .ghost { min-height: 38px; padding: 9px 11px; font-size: 14px; text-align: left; border-color: transparent; color: var(--muted); border-radius: 9px; }
+.sidebar-foot .ghost:hover { background: var(--panel-2); color: var(--text); }
 
 .main { padding: 0 36px 56px; outline: none; min-width: 0; }
 .topbar { display: flex; align-items: center; gap: 12px; padding: 16px 0 14px; position: sticky; top: 0; background: var(--bg); z-index: 5; }

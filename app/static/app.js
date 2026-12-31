@@ -393,13 +393,23 @@ async function patchItem(item, body) {
   catch (ex) { toast(ex.message); }
 }
 
+// The tick lands straight away and the save follows; if the save fails the row goes back.
 async function toggle(item, done) {
-  await patchItem(item, { done });
+  const was = item.done;
+  item.done = done;
   renderItems();
-  if (!done) return;
-  flash(item.id, "just-done");
-  if (state.items.length > 1 && state.items.every((i) => i.done)) celebrate();
-  toast("Ticked off.", async () => { await patchItem(item, { done: false }); renderItems(); });
+  if (done) {
+    flash(item.id, "just-done");
+    if (state.items.length > 1 && state.items.every((i) => i.done)) celebrate();
+    toast("Ticked off.", () => toggle(item, false));
+  }
+  try {
+    Object.assign(item, await api(`/api/items/${item.id}`, { method: "PATCH", body: { done } }));
+  } catch (ex) {
+    item.done = was;
+    renderItems();
+    toast(ex.message);
+  }
 }
 
 $("#new-item-form").addEventListener("submit", async (e) => {
