@@ -9,10 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/static/vendor/puppertino.min.css">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/app.js" defer></script>
 </head>
-<body>
+<body class="p-light-mode">
   <a class="skip" href="#main">Skip to content</a>
 
   <!-- Signed-out view -->
@@ -27,18 +28,18 @@
           <button role="tab" id="tab-signup" aria-selected="false" aria-controls="signup-form">Sign up</button>
         </div>
         <form id="login-form" novalidate>
-          <label>Email <input name="email" type="email" autocomplete="email" required></label>
-          <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+          <label>Email <input class="p-field p-field-touch" name="email" type="email" autocomplete="email" required></label>
+          <label>Password <input class="p-field p-field-touch" name="password" type="password" autocomplete="current-password" required></label>
           <p class="form-error" role="alert" aria-live="assertive"></p>
-          <button class="primary" type="submit">Log in</button>
+          <button class="p-button p-button-primary p-button-touch" type="submit">Log in</button>
         </form>
         <form id="signup-form" novalidate hidden>
-          <label>Name <input name="name" autocomplete="name" required maxlength="80"></label>
-          <label>Email <input name="email" type="email" autocomplete="email" required></label>
-          <label>Password <input name="password" type="password" autocomplete="new-password" required minlength="8">
+          <label>Name <input class="p-field p-field-touch" name="name" autocomplete="name" required maxlength="80"></label>
+          <label>Email <input class="p-field p-field-touch" name="email" type="email" autocomplete="email" required></label>
+          <label>Password <input class="p-field p-field-touch" name="password" type="password" autocomplete="new-password" required minlength="8">
             <small>At least 8 characters.</small></label>
           <p class="form-error" role="alert" aria-live="assertive"></p>
-          <button class="primary" type="submit">Create account</button>
+          <button class="p-button p-button-primary p-button-touch" type="submit">Create account</button>
         </form>
       </div>
       <p class="auth-foot">Built by team Glanris for the ATF AI Challenge.</p>
@@ -51,8 +52,8 @@
       <div class="brand"><img src="/static/icon.svg" alt="" width="28" height="28"><span>TaskFlow</span></div>
       <form id="new-list-form" class="new-list">
         <label class="sr-only" for="new-list-name">New list name</label>
-        <input id="new-list-name" placeholder="New list…" maxlength="100" autocomplete="off">
-        <button type="submit" aria-label="Create list">+</button>
+        <input id="new-list-name" class="p-field p-field-large" placeholder="New list…" maxlength="100" autocomplete="off">
+        <button class="p-button p-button-large p-button-secondary p-button-icon-only" type="submit" aria-label="Create list">+</button>
       </form>
       <ul id="lists" class="lists"></ul>
       <div class="sidebar-foot">
@@ -68,7 +69,7 @@
         <button id="menu-btn" class="icon-btn menu" aria-label="Show lists" aria-expanded="false" aria-controls="sidebar">☰</button>
         <div class="search">
           <label class="sr-only" for="search">Search all items</label>
-          <input id="search" type="search" placeholder="Search all items  ( / )" autocomplete="off">
+          <input id="search" class="p-field p-field-large" type="search" placeholder="Search all items  ( / )" autocomplete="off">
           <ul id="search-results" class="search-results" hidden></ul>
         </div>
         <span id="whoami" class="whoami"></span>
@@ -78,9 +79,9 @@
         <div class="list-head">
           <h1 id="list-title" tabindex="0" title="Click to rename"></h1>
           <div class="list-actions">
-            <button id="share-btn" class="ghost" type="button">Share</button>
-            <a id="export-btn" class="ghost btn" href="#" download>Export CSV</a>
-            <button id="delete-list-btn" class="ghost danger" type="button">Delete list</button>
+            <button id="share-btn" class="p-button p-button-large" type="button">Share</button>
+            <a id="export-btn" class="p-button p-button-large" href="#" download>Export CSV</a>
+            <button id="delete-list-btn" class="p-button p-button-large p-button-destructive" type="button">Delete list</button>
           </div>
         </div>
         <p id="list-meta" class="list-meta"></p>
@@ -90,14 +91,14 @@
 
         <form id="new-item-form" class="new-item">
           <label class="sr-only" for="new-item-text">New item</label>
-          <input id="new-item-text" placeholder="Add an item and press Enter  ( n )" maxlength="500" autocomplete="off">
+          <input id="new-item-text" class="p-field p-field-large" placeholder="Add an item and press Enter  ( n )" maxlength="500" autocomplete="off">
           <label class="sr-only" for="new-item-due">Due date</label>
-          <input id="new-item-due" type="date">
+          <input id="new-item-due" class="p-field p-field-large" type="date">
           <label class="sr-only" for="new-item-priority">Priority</label>
-          <select id="new-item-priority">
+          <select id="new-item-priority" class="p-combo p-combo-large">
             <option value="1">Normal</option><option value="2">High</option><option value="0">Low</option>
           </select>
-          <button class="primary" type="submit">Add</button>
+          <button class="p-button p-button-primary p-button-large" type="submit">Add</button>
         </form>
 
         <div class="toolbar">
@@ -107,7 +108,7 @@
             <button data-filter="done" aria-pressed="false">Done</button>
             <button data-filter="overdue" aria-pressed="false">Overdue</button>
           </div>
-          <button id="clear-done-btn" class="ghost" type="button">Clear completed</button>
+          <button id="clear-done-btn" class="p-button p-button-large p-button-borderless" type="button">Clear completed</button>
         </div>
 
         <ul id="items" class="items" aria-live="polite"></ul>
@@ -122,19 +123,19 @@
   <dialog id="item-dialog" aria-labelledby="item-dialog-title">
     <form method="dialog" id="item-form">
       <h2 id="item-dialog-title">Item details</h2>
-      <label>Text <input name="text" maxlength="500" required></label>
+      <label>Text <input class="p-field p-field-large" name="text" maxlength="500" required></label>
       <div class="row">
-        <label>Due date <input name="due_date" type="date"></label>
+        <label>Due date <input class="p-field p-field-large" name="due_date" type="date"></label>
         <label>Priority
-          <select name="priority"><option value="0">Low</option><option value="1">Normal</option><option value="2">High</option></select>
+          <select class="p-combo p-combo-large" name="priority"><option value="0">Low</option><option value="1">Normal</option><option value="2">High</option></select>
         </label>
       </div>
       <label>Notes <textarea name="notes" rows="4" maxlength="5000"></textarea></label>
       <div class="dialog-actions">
-        <button id="ai-btn" type="button" class="ghost ai" hidden>Break into steps</button>
+        <button id="ai-btn" type="button" class="p-button p-button-large p-button-secondary ai" hidden>Break into steps</button>
         <span class="spacer"></span>
-        <button value="cancel" formnovalidate class="ghost">Cancel</button>
-        <button value="save" class="primary">Save</button>
+        <button value="cancel" formnovalidate class="p-button p-button-large">Cancel</button>
+        <button value="save" class="p-button p-button-primary p-button-large">Save</button>
       </div>
     </form>
   </dialog>
@@ -145,12 +146,12 @@
       <h2 id="share-title">Share this list</h2>
       <p class="hint">People you add can see, add and tick off items. Only you can rename or delete the list.</p>
       <div class="row">
-        <label class="grow">Their TaskFlow email <input name="email" type="email" required></label>
-        <button class="primary" type="submit">Add</button>
+        <label class="grow">Their TaskFlow email <input class="p-field p-field-large" name="email" type="email" required></label>
+        <button class="p-button p-button-primary p-button-large" type="submit">Add</button>
       </div>
       <p class="form-error" role="alert"></p>
       <ul id="members" class="members"></ul>
-      <div class="dialog-actions"><span class="spacer"></span><button type="button" class="ghost" data-close>Done</button></div>
+      <div class="dialog-actions"><span class="spacer"></span><button type="button" class="p-button p-button-large" data-close>Done</button></div>
     </form>
   </dialog>
 
@@ -160,19 +161,19 @@
       <h2 id="settings-title">Account</h2>
       <form id="password-form">
         <h3>Change password</h3>
-        <label>Current password <input name="current_password" type="password" autocomplete="current-password" required></label>
-        <label>New password <input name="new_password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Current password <input class="p-field p-field-large" name="current_password" type="password" autocomplete="current-password" required></label>
+        <label>New password <input class="p-field p-field-large" name="new_password" type="password" autocomplete="new-password" minlength="8" required></label>
         <p class="form-error" role="alert"></p>
-        <button class="primary" type="submit">Change password</button>
+        <button class="p-button p-button-primary p-button-large" type="submit">Change password</button>
       </form>
       <form id="delete-account-form">
         <h3>Delete my account</h3>
         <p class="hint">This deletes your account and every list you own. It can't be undone.</p>
-        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <label>Password <input class="p-field p-field-large" name="password" type="password" autocomplete="current-password" required></label>
         <p class="form-error" role="alert"></p>
-        <button class="danger-btn" type="submit">Delete my account</button>
+        <button class="p-button p-button-large p-button-destructive" type="submit">Delete my account</button>
       </form>
-      <div class="dialog-actions"><span class="spacer"></span><button type="button" class="ghost" data-close>Close</button></div>
+      <div class="dialog-actions"><span class="spacer"></span><button type="button" class="p-button p-button-large" data-close>Close</button></div>
     </div>
   </dialog>
 
@@ -181,8 +182,8 @@
     <form method="dialog">
       <p id="confirm-text"></p>
       <div class="dialog-actions"><span class="spacer"></span>
-        <button value="no" class="ghost">Cancel</button>
-        <button value="yes" class="danger-btn" id="confirm-yes">Delete</button>
+        <button value="no" class="p-button p-button-large">Cancel</button>
+        <button value="yes" class="p-button p-button-large p-button-destructive" id="confirm-yes">Delete</button>
       </div>
     </form>
   </dialog>

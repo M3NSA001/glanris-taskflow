@@ -103,6 +103,12 @@ Interactive API docs are at `/api/docs` on the running app.
 
 Team Glanris, ATF AI Challenge 2026/27, Ghana.
 
+## Credits
+
+The interface follows Apple's Human Interface Guidelines using
+[Puppertino](https://github.com/codedgar/Puppertino) by Edgar Perez (MIT), vendored at
+`app/static/vendor/puppertino.min.css` with its licence. Not affiliated with Apple.
+
 ## License
 
 MIT

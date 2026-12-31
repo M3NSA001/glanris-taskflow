@@ -129,6 +129,8 @@ const current = () => state.lists.find((l) => l.id === state.currentId);
 // ---------- theme ----------
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
+  document.body.classList.toggle("p-dark-mode", t === "dark");
+  document.body.classList.toggle("p-light-mode", t !== "dark");
   $("#theme-btn").textContent = t === "dark" ? "Light mode" : "Dark mode";
 }
 applyTheme(localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
@@ -267,7 +269,7 @@ async function openList(id) {
 function startRename() {
   const l = current(); if (!l || l.role !== "owner") return;
   const h = $("#list-title");
-  const input = el("input", { value: l.name, maxlength: "100", "aria-label": "List name" });
+  const input = el("input", { class: "p-field p-field-large", value: l.name, maxlength: "100", "aria-label": "List name" });
   h.replaceChildren(input); input.focus(); input.select();
   let done = false;
   const finish = async (save) => {
@@ -375,7 +377,7 @@ function itemRow(item) {
 }
 
 function inlineEdit(item, span) {
-  const input = el("input", { class: "text-input", value: item.text, maxlength: "500", "aria-label": "Edit item" });
+  const input = el("input", { class: "text-input p-field p-field-large", value: item.text, maxlength: "500", "aria-label": "Edit item" });
   span.replaceWith(input); input.focus(); input.select();
   let done = false;
   const finish = async (save) => {
