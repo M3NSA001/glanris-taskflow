@@ -105,9 +105,9 @@ Team Glanris, ATF AI Challenge 2026/27, Ghana.
 
 ## Credits
 
-The interface follows Apple's Human Interface Guidelines using
-[Puppertino](https://github.com/codedgar/Puppertino) by Edgar Perez (MIT), vendored at
-`app/static/vendor/puppertino.min.css` with its licence. Not affiliated with Apple.
+The interface uses two open fonts, both under the SIL Open Font License 1.1 and self-hosted in
+`app/static/fonts/` with their licences: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage)
+for headings and [Inter](https://github.com/rsms/inter) for text.
 
 ## License
 
