@@ -165,8 +165,7 @@ const current = () => state.lists.find((l) => l.id === state.currentId);
 // ---------- theme ----------
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  document.body.classList.toggle("p-dark-mode", t === "dark");
-  document.body.classList.toggle("p-light-mode", t !== "dark");
+  document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#1c0914" : "#fbeee2";
   $("#theme-btn").textContent = t === "dark" ? "Light mode" : "Dark mode";
 }
 applyTheme(localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
@@ -317,7 +316,7 @@ async function openList(id) {
 function startRename() {
   const l = current(); if (!l || l.role !== "owner") return;
   const h = $("#list-title");
-  const input = el("input", { class: "p-field p-field-large", value: l.name, maxlength: "100", "aria-label": "List name" });
+  const input = el("input", { class: "p-field", value: l.name, maxlength: "100", "aria-label": "List name" });
   h.replaceChildren(input); input.focus(); input.select();
   let done = false;
   const finish = async (save) => {
@@ -446,7 +445,7 @@ function itemRow(item) {
 }
 
 function inlineEdit(item, span) {
-  const input = el("input", { class: "text-input p-field p-field-large", value: item.text, maxlength: "500", "aria-label": "Edit item" });
+  const input = el("input", { class: "text-input p-field", value: item.text, maxlength: "500", "aria-label": "Edit item" });
   span.replaceWith(input); input.focus(); input.select();
   let done = false;
   const finish = async (save) => {
@@ -617,7 +616,7 @@ $("#ai-btn").addEventListener("click", async () => {
     typeIn(state.items.filter((i) => !had.has(i.id)).map((i) => i.id));
     toast(`Added ${steps.length} steps under “${item.text.slice(0, 30)}”.`);
   } catch (ex) { toast(ex.message); }
-  finally { btn.disabled = false; btn.textContent = "✨ Break into steps"; }
+  finally { btn.disabled = false; btn.textContent = "Break into steps"; }
 });
 
 // ---------- sharing ----------
@@ -706,6 +705,9 @@ $("#search").addEventListener("blur", () => setTimeout(() => ($("#search-results
 function closeSidebar() { $("#sidebar").classList.remove("open"); $("#scrim").hidden = true; $("#menu-btn").setAttribute("aria-expanded", "false"); }
 $("#menu-btn").addEventListener("click", () => { $("#sidebar").classList.add("open"); $("#scrim").hidden = false; $("#menu-btn").setAttribute("aria-expanded", "true"); });
 $("#scrim").addEventListener("click", closeSidebar);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("#sidebar").classList.contains("open")) { closeSidebar(); $("#menu-btn").focus(); }
+});
 
 // ---------- keyboard shortcuts ----------
 document.addEventListener("keydown", (e) => {
