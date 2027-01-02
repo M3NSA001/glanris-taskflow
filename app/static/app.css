@@ -52,6 +52,10 @@ button { cursor: pointer; }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 12px; top: 12px; z-index: 99; background: var(--panel); padding: 8px 12px; border-radius: 999px; }
 :focus-visible { outline: 2.5px solid var(--text); outline-offset: 2px; }
+/* On plum surfaces the plum outline disappears, so use gold there (and plum on gold). */
+.sidebar :focus-visible, .list-hero :focus-visible, .toast :focus-visible { outline-color: var(--amber); }
+.lists li[aria-current="true"]:focus-visible { outline-color: var(--on-plum); }
+[data-theme="dark"] .list-hero :focus-visible, [data-theme="dark"] .toast :focus-visible { outline-color: #3b0f2c; }
 
 /* ---------- motion ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
@@ -76,6 +80,7 @@ button { cursor: pointer; }
 }
 .p-button:hover, .btn:hover, .ghost:hover { background: var(--tint); }
 .p-button:active, .btn:active, .ghost:active { transform: translateY(1px); }
+.p-button:disabled, .tabs button:disabled, .toast button:disabled { opacity: .55; cursor: progress; transform: none; filter: none; }
 .p-button-primary { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-fg); }
 .p-button-primary:hover { background: var(--btn-bg); filter: brightness(1.15); }
 .p-button-destructive { color: var(--danger); border-color: var(--danger-soft); }
@@ -120,8 +125,9 @@ label small { display: block; font-weight: 500; color: var(--muted); margin-top:
 .auth { position: relative; overflow: hidden; min-height: 100%; display: grid; place-items: center; padding: 32px 20px; background: var(--bg); }
 .auth::before, .auth::after { content: ""; position: absolute; pointer-events: none; }
 .auth::before { /* tomato arc */
-  width: 420px; height: 210px; top: -40px; right: -120px; border: 34px solid var(--tomato);
-  border-bottom: 0; border-radius: 420px 420px 0 0; transform: rotate(12deg); opacity: .95;
+  width: 420px; height: 210px; top: -40px; right: -120px;
+  background: radial-gradient(circle at 50% 100%, transparent 175.5px, var(--tomato) 176.5px 209px, transparent 210px);
+  transform: rotate(12deg); opacity: .95;
 }
 .auth::after { /* plum and gold circles */
   width: 300px; height: 300px; bottom: -150px; left: -110px; border-radius: 50%; background: var(--plum);
@@ -200,11 +206,11 @@ label small { display: block; font-weight: 500; color: var(--muted); margin-top:
 [data-theme="dark"] .list-head h1:hover { background: rgba(59,15,44,.08); }
 .list-head h1 .p-field { min-height: auto; font: inherit; letter-spacing: inherit; padding: 2px 10px; color: var(--text); }
 .list-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.list-actions .p-button { min-height: 40px; padding: 0 16px; font-size: 14px; color: var(--on-plum); border-color: var(--plum-line); }
+.list-actions .p-button { min-height: 40px; padding: 0 16px; font-size: 14px; color: var(--on-plum); border-color: var(--plum-line); background: var(--plum); }
 .list-actions .p-button:hover { background: var(--plum-row); }
 .list-actions .p-button-destructive { color: #ffb7a6; }
-[data-theme="dark"] .list-actions .p-button { color: #3b0f2c; border-color: rgba(59,15,44,.3); }
-[data-theme="dark"] .list-actions .p-button:hover { background: rgba(59,15,44,.08); }
+[data-theme="dark"] .list-actions .p-button { color: #3b0f2c; border-color: rgba(59,15,44,.3); background: var(--amber); }
+[data-theme="dark"] .list-actions .p-button:hover { background: #e6a626; }
 [data-theme="dark"] .list-actions .p-button-destructive { color: #7a1a0a; }
 .list-meta { position: relative; z-index: 1; color: var(--plum-muted); margin: 14px 0 12px; font-size: 14.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
 [data-theme="dark"] .list-meta { color: #5a2a4a; }
@@ -216,6 +222,7 @@ label small { display: block; font-weight: 500; color: var(--muted); margin-top:
 .burst i { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); animation: spark .75s var(--ease) both; }
 .burst i:nth-child(3n) { background: var(--tomato); border-radius: 2px; }
 .burst i:nth-child(3n+1) { background: var(--tomato); }
+[data-theme="dark"] .burst i:not(:nth-child(3n)):not(:nth-child(3n+1)) { background: #3b0f2c; }
 
 .new-item {
   display: grid; grid-template-columns: 1fr 160px 120px auto; gap: 8px; background: var(--panel);
@@ -348,7 +355,8 @@ dialog h3 { font-family: var(--font-display); font-size: 20px; font-weight: 700;
   .scrim { position: fixed; inset: 0; background: rgba(43,8,32,.45); z-index: 15; }
   .menu { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: var(--panel); border-radius: 999px; }
   .main { padding: 0 16px 48px; }
-  .whoami { display: none; }
+  .topbar { flex-wrap: wrap; row-gap: 8px; }
+  .whoami { order: -1; width: 100%; margin-left: 0; font-size: 15px; }
   .list-hero { padding: 22px 20px 20px; border-radius: 28px; }
   .new-item { grid-template-columns: 1fr 1fr; border-radius: 28px; }
   .new-item #new-item-text { grid-column: 1 / -1; }
