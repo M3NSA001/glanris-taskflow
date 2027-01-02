@@ -184,11 +184,22 @@ $("#logout-btn").addEventListener("click", async () => {
 });
 
 // ---------- app start ----------
+// Uses the viewer's own clock, so the greeting matches where they are.
+function greeting(hour) {
+  if (hour < 5) return "Still up";
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+function greet() {
+  if (!state.user) return;
+  $("#whoami").textContent = `${greeting(new Date().getHours())}, ${state.user.name.split(" ")[0]}`;
+}
 async function startApp() {
   $("#auth-view").hidden = true; $("#app-view").hidden = false;
-  const hour = new Date().getHours();
-  const part = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  $("#whoami").textContent = `${part}, ${state.user.name.split(" ")[0]}`;
+  greet();
+  clearInterval(state.greetTimer);
+  state.greetTimer = setInterval(greet, 5 * 60 * 1000); // stays right if the tab is left open
   try { state.ai = (await api("/api/config")).ai_enabled; } catch { state.ai = false; }
   await loadLists();
   const saved = Number(localStorage.getItem("lastList"));
