@@ -15,7 +15,6 @@
   --plum: #3b0f2c; --on-plum: #fbeee2; --plum-muted: #d8bfcb; --plum-line: #5a2a4a; --plum-row: #4a1a3b;
   --amber: #f2b233; --amber-soft: #fcebc4; --tomato: #d9462b;
   --danger: #b3391f; --danger-soft: #f9ddd3; --warn: #6b4a00; --warn-soft: #fcebc4;
-  --good: #1b6b43; --good-soft: #dcefe3;
   --accent: #d9462b; --accent-2: #f2b233; --accent-soft: #f6e2d0; --accent-ring: rgba(217,70,43,.22);
   --btn-bg: #3b0f2c; --btn-fg: #fbeee2;
   --side-bg: #3b0f2c; --side-text: #fbeee2; --side-muted: #d8bfcb; --side-hover: #4a1a3b; --side-line: #5a2a4a;
@@ -32,7 +31,6 @@
   --bg: #1c0914; --paper: #24101c; --panel: #2e1524; --panel-2: #3a1a2e; --tint: #3a1a2e;
   --text: #fbeee2; --muted: #c9afbd; --border: #4a2a3f; --hairline: rgba(251,238,226,.1);
   --danger: #ff9c84; --danger-soft: #4a1d1a; --warn: #f2b233; --warn-soft: #4a3416;
-  --good: #6fd39b; --good-soft: #173d2a;
   --accent: #f07356; --accent-soft: #3a1a2e; --accent-ring: rgba(242,178,51,.28);
   --btn-bg: #f2b233; --btn-fg: #3b0f2c;
   --side-bg: #24101c; --side-text: #fbeee2; --side-muted: #c9afbd; --side-hover: #3a1a2e; --side-line: #4a2a3f;
@@ -244,9 +242,10 @@ label small { display: block; font-weight: 500; color: var(--muted); margin-top:
   transition: background .18s ease, border-color .18s ease;
 }
 .check:hover { border-color: var(--text); background: var(--tint); }
-.check:checked { background: var(--good); border-color: var(--good); }
-.check:checked::after { content: ""; width: 6px; height: 12px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-1px, -1px); }
-[data-theme="dark"] .check:checked::after { border-color: #0f2a1c; }
+.check:checked { background: var(--plum); border-color: var(--plum); }
+[data-theme="dark"] .check:checked { background: var(--amber); border-color: var(--amber); }
+.check:checked::after { content: ""; width: 6px; height: 12px; border: solid var(--amber); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-1px, -1px); }
+[data-theme="dark"] .check:checked::after { border-color: #3b0f2c; }
 .text-wrap { min-width: 0; }
 .item .text { position: relative; cursor: text; word-break: break-word; border-radius: 8px; padding: 2px 4px; margin-left: -4px; display: inline-block; font-size: 16px; font-weight: 600; transition: color .25s ease; }
 .item .text:hover { box-shadow: inset 0 -1.5px 0 var(--border); }
