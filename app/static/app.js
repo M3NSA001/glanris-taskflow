@@ -75,18 +75,54 @@ function flash(id, cls) {
   const row = document.querySelector(`#items li.item[data-id="${id}"]`);
   if (!row) return;
   row.classList.add(cls);
-  row.addEventListener("animationend", () => row.classList.remove(cls), { once: true });
+  // A timer, not animationend: the tick and strike inside the row end at different times.
+  setTimeout(() => row.classList.remove(cls), 700);
 }
 
-// A small burst at the end of the progress bar when a list is finished.
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Moves rows smoothly to their new places after a re-render, so a ticked item slides down to the done pile.
+function slideRows(render) {
+  if (calm()) { render(); return; }
+  const before = new Map();
+  document.querySelectorAll("#items li.item").forEach((r) => before.set(r.dataset.id, r.getBoundingClientRect().top));
+  render();
+  document.querySelectorAll("#items li.item").forEach((r) => {
+    const top = before.get(r.dataset.id);
+    if (top == null) return;
+    const dy = top - r.getBoundingClientRect().top;
+    if (Math.abs(dy) < 1) return;
+    r.style.transition = "none";
+    r.style.transform = `translateY(${dy}px)`;
+    r.getBoundingClientRect(); // lock in the start position
+    r.style.transition = "transform .42s cubic-bezier(.2,.8,.2,1)";
+    r.style.transform = "";
+    r.addEventListener("transitionend", () => { r.style.transition = ""; }, { once: true });
+  });
+}
+
+// New AI steps show up one at a time, as if being written.
+function typeIn(ids) {
+  if (calm()) return;
+  ids.forEach((id, n) => {
+    const row = document.querySelector(`#items li.item[data-id="${id}"]`);
+    if (!row) return;
+    row.style.setProperty("--d", `${n * 0.24}s`);
+    row.classList.add("typed");
+    setTimeout(() => row.classList.remove("typed"), 800 + n * 240);
+  });
+}
+
+// A burst of tomato and gold at the end of the progress bar when a list is finished.
+const CLEARED = ["Cleared it. Go and rest.", "All done. Treat yourself.", "List cleared. Nice one.", "Nothing left. Put your feet up."];
 function celebrate() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (calm()) return;
   const bar = document.querySelector(".progress");
   if (!bar) return;
   const burst = el("div", { class: "burst" });
-  for (let n = 0; n < 12; n++) {
-    const angle = (Math.PI * 2 * n) / 12 + Math.random() * 0.5;
-    const dist = 24 + Math.random() * 24;
+  for (let n = 0; n < 18; n++) {
+    const angle = (Math.PI * 2 * n) / 18 + Math.random() * 0.4;
+    const dist = 28 + Math.random() * 34;
     const dot = el("i", {});
     dot.style.setProperty("--dx", `${Math.round(Math.cos(angle) * dist)}px`);
     dot.style.setProperty("--dy", `${Math.round(Math.sin(angle) * dist)}px`);
@@ -94,7 +130,7 @@ function celebrate() {
     burst.append(dot);
   }
   bar.append(burst);
-  setTimeout(() => burst.remove(), 1000);
+  setTimeout(() => burst.remove(), 1100);
 }
 
 const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
@@ -202,6 +238,7 @@ async function startApp() {
   state.greetTimer = setInterval(greet, 5 * 60 * 1000); // stays right if the tab is left open
   try { state.ai = (await api("/api/config")).ai_enabled; } catch { state.ai = false; }
   await loadLists();
+  if (!calm()) { const ul = $("#lists"); ul.classList.add("stagger"); setTimeout(() => ul.classList.remove("stagger"), 800); }
   const saved = Number(localStorage.getItem("lastList"));
   await openList(state.lists.some((l) => l.id === saved) ? saved : state.lists[0]?.id ?? null);
 }
@@ -330,12 +367,33 @@ function updateCounts() {
   $("#progress-bar").style.width = pct + "%";
   document.querySelector(".progress").setAttribute("aria-valuenow", pct);
   const overdue = state.items.filter((i) => !i.done && i.due_date && i.due_date < todayISO()).length;
-  const parts = [`${l.open} open`, `${done} done`];
-  if (overdue) parts.push(`${overdue} overdue`);
-  if (l.role === "editor") parts.push(`shared by ${l.owner_name}`);
-  $("#list-meta").textContent = l.total ? parts.join(" · ") : "No items yet";
+  rollMeta(l, l.open, done, overdue);
   $("#clear-done-btn").hidden = done === 0;
   renderLists();
+}
+
+// The counts under the list name roll to their new values, like a scoreboard.
+let metaShown = null, metaFrame = 0;
+function metaText(l, open, done, overdue) {
+  if (!l.total) return "No items yet";
+  const parts = [`${open} open`, `${done} done`];
+  if (overdue) parts.push(`${overdue} overdue`);
+  if (l.role === "editor") parts.push(`shared by ${l.owner_name}`);
+  return parts.join(" · ");
+}
+function rollMeta(l, open, done, overdue) {
+  cancelAnimationFrame(metaFrame);
+  const from = metaShown && metaShown.id === l.id ? metaShown : null;
+  metaShown = { id: l.id, open, done };
+  if (!from || calm() || (from.open === open && from.done === done)) { $("#list-meta").textContent = metaText(l, open, done, overdue); return; }
+  const start = performance.now(), ms = 420;
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / ms), e = 1 - Math.pow(1 - t, 3);
+    const o = Math.round(from.open + (open - from.open) * e), d = Math.round(from.done + (done - from.done) * e);
+    $("#list-meta").textContent = metaText(l, o, d, overdue);
+    if (t < 1) metaFrame = requestAnimationFrame(step);
+  };
+  metaFrame = requestAnimationFrame(step);
 }
 
 function sortItems() { state.items.sort((a, b) => (a.done - b.done) || (a.position - b.position) || (a.id - b.id)); }
@@ -410,11 +468,12 @@ async function patchItem(item, body) {
 async function toggle(item, done) {
   const was = item.done;
   item.done = done;
-  renderItems();
+  slideRows(renderItems);
   if (done) {
     flash(item.id, "just-done");
-    if (state.items.length > 1 && state.items.every((i) => i.done)) celebrate();
-    toast("Ticked off.", () => toggle(item, false));
+    const cleared = state.items.length > 1 && state.items.every((i) => i.done);
+    if (cleared) celebrate();
+    toast(cleared ? CLEARED[Math.floor(Math.random() * CLEARED.length)] : "Ticked off.", () => toggle(item, false));
   }
   try {
     Object.assign(item, await api(`/api/items/${item.id}`, { method: "PATCH", body: { done } }));
@@ -552,8 +611,10 @@ $("#ai-btn").addEventListener("click", async () => {
   btn.disabled = true; btn.textContent = "Thinking…";
   try {
     const steps = await api(`/api/items/${item.id}/breakdown`, { method: "POST" });
+    const had = new Set(state.items.map((i) => i.id));
     state.items = await api(`/api/lists/${state.currentId}/items`);
     $("#item-dialog").close("cancel"); renderItems();
+    typeIn(state.items.filter((i) => !had.has(i.id)).map((i) => i.id));
     toast(`Added ${steps.length} steps under “${item.text.slice(0, 30)}”.`);
   } catch (ex) { toast(ex.message); }
   finally { btn.disabled = false; btn.textContent = "✨ Break into steps"; }
